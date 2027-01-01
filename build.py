@@ -72,7 +72,7 @@ def render_line(engine, role, text, speakers):
     return tts.aivis(text, styles.get(style, next(iter(styles.values()))))
 
 
-def build(script, engine, out):
+def build(script, engine, out, *, bitrate="96k", sample_rate="44100"):
     if engine == "aivis":
         tts.ensure_aivis()
     speakers = tts.aivis_speakers() if engine == "aivis" else {}
@@ -95,7 +95,7 @@ def build(script, engine, out):
         f.writelines(f"file '{p}'\n" for p in parts)
         listing = f.name
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing,
-                    "-af", f"loudnorm={LOUDNESS}", "-ac", "1", "-ar", "44100", "-b:a", "96k",
+                    "-af", f"loudnorm={LOUDNESS}", "-ac", "1", "-ar", sample_rate, "-b:a", bitrate,
                     "-metadata", f"title={script['title']}", "-metadata", "artist=Kikitori", out], check=True)
     os.remove(listing)
     return out
